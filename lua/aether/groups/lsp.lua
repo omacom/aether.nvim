@@ -14,13 +14,14 @@ local function luminance(hex)
   return 0.2126 * channel(2) + 0.7152 * channel(4) + 0.0722 * channel(6)
 end
 
----Background for LSP reference highlights. Palettes where `selection` is close
----to `fg` would make the highlighted text unreadable, so tint the background
----towards `bg` in that case.
+---Background for LSP reference highlights drawn with the given text color.
+---Palettes where `selection` is close to that color would make the highlighted
+---text unreadable, so tint the background towards `bg` in that case.
 ---@param c table
+---@param text string Foreground color the highlight is drawn with
 ---@return string
-local function reference_bg(c)
-  local l1, l2 = luminance(c.selection), luminance(c.fg)
+local function reference_bg(c, text)
+  local l1, l2 = luminance(c.selection), luminance(text)
   local ratio = (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05)
   if ratio >= 3 then
     return c.selection
@@ -30,7 +31,8 @@ end
 
 ---@type aether.HighlightsFn
 function M.get(c, opts)
-  local reference = reference_bg(c)
+  local reference = reference_bg(c, c.fg)
+  local reference_write = reference_bg(c, c.yellow)
 
   -- stylua: ignore
   return {
@@ -69,7 +71,7 @@ function M.get(c, opts)
     -- LSP References and Definitions
     LspReferenceText                 = { bg = reference, fg = c.fg },
     LspReferenceRead                 = { bg = reference, fg = c.fg },
-    LspReferenceWrite                = { bg = reference, fg = c.yellow, bold = true },
+    LspReferenceWrite                = { bg = reference_write, fg = c.yellow, bold = true },
     LspSignatureActiveParameter      = { fg = c.orange, bold = true },
     LspCodeLens                      = { fg = c.muted },
     LspInlayHint                     = { fg = c.muted, bg = Util.blend_bg(c.muted, 0.1) },

@@ -30,6 +30,13 @@ local function run()
     assert(actual.background ~= actual.foreground, group .. ": foreground must differ from background")
   end
 
+  -- Write references are drawn with `yellow`, so its contrast is checked on its own:
+  -- a black selection suits the dark-yellow write text although it cannot hold fg (also black).
+  setup({ bg = "#ffffff", fg = "#000000", selection = "#000000", yellow = "#997000" })
+  assert(hl("LspReferenceText").background == 0xb3b3b3, "Text must be tinted: selection == fg")
+  assert(hl("LspReferenceRead").background == 0xb3b3b3, "Read must be tinted: selection == fg")
+  assert(hl("LspReferenceWrite").background == 0x000000, "Write must keep selection: it contrasts with yellow")
+
   print("PASS: lsp reference highlights")
 end
 
