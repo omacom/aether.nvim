@@ -3,8 +3,35 @@ local Util = require("aether.utils")
 
 local M = {}
 
+---WCAG relative luminance of a hex color
+---@param hex string
+---@return number
+local function luminance(hex)
+  local function channel(i)
+    local v = tonumber(hex:sub(i, i + 1), 16) / 255
+    return v <= 0.03928 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
+  end
+  return 0.2126 * channel(2) + 0.7152 * channel(4) + 0.0722 * channel(6)
+end
+
+---Background for LSP reference highlights. Palettes where `selection` is close
+---to `fg` would make the highlighted text unreadable, so tint the background
+---towards `bg` in that case.
+---@param c table
+---@return string
+local function reference_bg(c)
+  local l1, l2 = luminance(c.selection), luminance(c.fg)
+  local ratio = (math.max(l1, l2) + 0.05) / (math.min(l1, l2) + 0.05)
+  if ratio >= 3 then
+    return c.selection
+  end
+  return Util.blend_bg(c.selection, 0.3, c.bg)
+end
+
 ---@type aether.HighlightsFn
 function M.get(c, opts)
+  local reference = reference_bg(c)
+
   -- stylua: ignore
   return {
     -- Diagnostics
@@ -40,9 +67,9 @@ function M.get(c, opts)
     ["@lsp.type.variable"]           = { link = "@variable" },
 
     -- LSP References and Definitions
-    LspReferenceText                 = { bg = c.selection, fg = c.fg },
-    LspReferenceRead                 = { bg = c.selection, fg = c.fg },
-    LspReferenceWrite                = { bg = c.selection, fg = c.yellow, bold = true },
+    LspReferenceText                 = { bg = reference, fg = c.fg },
+    LspReferenceRead                 = { bg = reference, fg = c.fg },
+    LspReferenceWrite                = { bg = reference, fg = c.yellow, bold = true },
     LspSignatureActiveParameter      = { fg = c.orange, bold = true },
     LspCodeLens                      = { fg = c.muted },
     LspInlayHint                     = { fg = c.muted, bg = Util.blend_bg(c.muted, 0.1) },
