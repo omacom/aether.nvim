@@ -201,13 +201,17 @@ WCAG AA compliant versions used for text on the default background. Each meets a
 | Name | Hex | Purpose |
 |------|-----|---------|
 | `cursor` | `#a2aebb` | Cursor color |
-| `selection` | `#2c3040` | Shared highlight color (e.g. diff text) |
-| `selection_foreground` | `#dfe6eb` | Visual selection and LSP reference text |
-| `selection_background` | `#4a5366` | Visual selection and LSP reference background |
+| `selection` | `#2c3040` | Tint for changed lines in a diff (`DiffChange`) |
+| `selection_foreground` | `#dfe6eb` | Text on the selection background |
+| `selection_background` | `#4a5366` | Background of selections, LSP references, the current quickfix line, and changed text in a diff |
 
 `LspReferenceText`, `LspReferenceRead`, and `LspReferenceWrite` also use both
 selection colors, keeping references readable when `selection` matches the
 normal foreground. Write references remain bold.
+
+`QuickFixLine`, `WildMenu`, and `DiffText` use both selection colors for the
+same reason. `QuickFixLine` remains bold. Previously, these groups used only
+`selection` as their background.
 
 `Visual` and `VisualNOS` use both selection colors so syntax colors do not
 become unreadable against the selection background. Previously, these groups
@@ -222,6 +226,9 @@ require("aether").setup({
     on_highlights = function(hl, colors)
         hl.Visual = { bg = colors.bg_visual }
         hl.VisualNOS = { bg = colors.bg_visual }
+        hl.QuickFixLine = { bg = colors.bg_visual, bold = true }
+        hl.WildMenu = { bg = colors.bg_visual }
+        hl.DiffText = { bg = colors.diff.text }
     end,
 })
 ```
